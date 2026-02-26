@@ -1,4 +1,4 @@
-# CallShield (Hackathon Build)
+# CallShield
 
 Audio-based scam risk detector using Gemini.
 
