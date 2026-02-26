@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CallShield | Scam Radar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #05070d;
+      --bg-2: #0e1324;
+      --ink: #f2f5ff;
+      --muted: #a4b0d8;
+      --line: rgba(164, 180, 216, 0.22);
+      --danger: #ff4d4f;
+      --warn: #ffb020;
+      --safe: #1ee992;
+      --panel: rgba(15, 22, 45, 0.66);
+      --panel-2: rgba(10, 16, 36, 0.76);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Sora", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(31, 216, 255, 0.22), transparent 62%),
+        radial-gradient(900px 500px at 90% -30%, rgba(255, 77, 79, 0.15), transparent 62%),
+        linear-gradient(180deg, var(--bg-2), var(--bg-1));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0);
+      background-size: 6px 6px;
+    }
+    .app {
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+    }
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 22px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      animation: fadeUp 0.45s ease;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .shield {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(31,216,255,.18), rgba(255,77,79,.2));
+      border: 1px solid rgba(242,245,255,.23);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      box-shadow: 0 0 24px rgba(31,216,255,.22);
+    }
+    .title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(22px, 2.2vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .4px;
+    }
+    .badge {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #b9f6ff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(31, 216, 255, 0.4);
+      background: rgba(31, 216, 255, 0.13);
+      white-space: nowrap;
+    }
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+      min-height: 0;
+    }
+    .panel {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      min-height: 0;
+      animation: fadeUp 0.45s ease;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 18px;
+      font-family: "Space Grotesk", sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .label {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .5px;
+    }
+    .dropzone {
+      margin-top: 8px;
+      border: 1px dashed rgba(164, 180, 216, 0.46);
+      border-radius: 14px;
+      padding: 16px;
+      background: rgba(9, 13, 30, 0.7);
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .dropzone:hover {
+      border-color: rgba(31, 216, 255, .7);
+      transform: translateY(-1px);
+    }
+    .dropzone input {
+      width: 100%;
+      color: var(--muted);
+      font-family: "Sora", sans-serif;
+    }
+    .meta {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #d2dcff;
+      min-height: 18px;
+    }
+    .record-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      cursor: pointer;
+      transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease;
+    }
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+      transform: none;
+      box-shadow: none;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-record {
+      color: #f1fbff;
+      border-color: rgba(31,216,255,.5);
+      background: linear-gradient(120deg, rgba(31,216,255,.22), rgba(24,115,255,.28));
+      box-shadow: 0 8px 24px rgba(31,216,255,.16);
+    }
+    .btn-analyze {
+      color: #fff;
+      border-color: rgba(255,77,79,.55);
+      background: linear-gradient(120deg, rgba(255,77,79,.38), rgba(255,176,32,.3));
+      box-shadow: 0 8px 24px rgba(255,77,79,.22);
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #7f8599;
+      transition: background-color .2s ease, box-shadow .2s ease;
+    }
+    .rec-dot.live {
+      background: var(--danger);
+      box-shadow: 0 0 0 8px rgba(255,77,79,.14);
+      animation: pulse 1.2s infinite;
+    }
+    .status {
+      margin-top: 14px;
+      border: 1px solid rgba(164, 180, 216, 0.2);
+      border-radius: 12px;
+      background: rgba(7, 10, 22, .65);
+      padding: 12px;
+      min-height: 54px;
+      color: #dce5ff;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .progress {
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(164, 180, 216, 0.18);
+      overflow: hidden;
+      display: none;
+    }
+    .progress.show { display: block; }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1fd8ff, #58a6ff, #ff6e7a);
+      transition: width 0.25s ease;
+    }
+    .audio-preview { margin-top: 10px; width: 100%; }
+    .result-wrap {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+    .risk-card {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 14px;
+      background: rgba(8, 13, 30, .65);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .verdict-pill {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      border: 1px solid;
+    }
+    .score {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .danger-theme { color: #ffb9bc; border-color: rgba(255,77,79,.7); background: rgba(255,77,79,.18); }
+    .warn-theme { color: #ffe0a8; border-color: rgba(255,176,32,.7); background: rgba(255,176,32,.18); }
+    .safe-theme { color: #bff8dd; border-color: rgba(30,233,146,.7); background: rgba(30,233,146,.18); }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .info {
+      border: 1px solid rgba(164,180,216,.19);
+      border-radius: 12px;
+      padding: 11px;
+      background: rgba(8, 13, 30, .53);
+      min-height: 70px;
+    }
+    .k {
+      margin: 0 0 7px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+    }
+    .v {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #ecf1ff;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .list {
+      margin: 0;
+      padding-left: 18px;
+      color: #ecf1ff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .scroll {
+      overflow: auto;
+      min-height: 0;
+      padding-right: 4px;
+    }
+    .scroll::-webkit-scrollbar { width: 8px; }
+    .scroll::-webkit-scrollbar-thumb {
+      background: rgba(164,180,216,.35);
+      border-radius: 10px;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,77,79,.18); }
+      70% { box-shadow: 0 0 0 10px rgba(255,77,79,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,77,79,0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 980px) {
+      .main { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .app { padding: 14px; }
+      .topbar, .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="shield">CS</div>
+        <div>
+          <h1 class="title">CallShield</h1>
+          <p class="subtitle">Real-time Scam Radar for Audio Calls</p>
+        </div>
+      </div>
+      <div class="badge" id="modelBadge">gemini-2.0-flash</div>
+    </header>
+    <main class="main">
+      <section class="panel">
+        <h2>Input Control</h2>
+        <label class="label" for="audioFile">Upload Call Recording</label>
+        <div class="dropzone">
+          <input id="audioFile" type="file" accept="audio/*" />
+          <div class="meta" id="fileMeta">No file selected.</div>
+        </div>
+        <label class="label">Or Record in Browser</label>
+        <div class="record-row">
+          <button class="btn btn-record" id="recordBtn" type="button">Start Recording</button>
+          <button class="btn btn-analyze" id="analyzeBtn" type="button" disabled>Analyze Threat</button>
+          <div class="rec-dot" id="recDot"></div>
+          <div class="meta" id="recordMeta">Recorder idle</div>
+        </div>
+        <audio id="audioPreview" class="audio-preview" controls style="display:none;"></audio>
+        <div class="progress" id="analysisProgress"><div class="progress-bar" id="analysisProgressBar"></div></div>
+        <div class="status" id="statusLog">Ready. Upload or record an audio clip.</div>
+      </section>
+      <section class="panel">
+        <div class="result-wrap">
+          <h2>Threat Analysis</h2>
+          <div class="risk-card">
+            <div>
+              <p class="k">Verdict</p>
+              <span class="verdict-pill warn-theme" id="verdict">SUSPICIOUS</span>
+            </div>
+            <div>
+              <p class="k">Scam Score</p>
+              <div class="score" id="score">0</div>
+            </div>
+          </div>
+          <div class="scroll">
+            <div class="cards">
+              <div class="info"><p class="k">Scam Type</p><p class="v" id="scamType">-</p></div>
+              <div class="info"><p class="k">Caller Goal</p><p class="v" id="callerGoal">-</p></div>
+              <div class="info"><p class="k">Summary</p><p class="v" id="summary">Run analysis to see insights.</p></div>
+              <div class="info"><p class="k">Legit Caller Would...</p><p class="v" id="legitDiff">-</p></div>
+              <div class="info"><p class="k">Tactics</p><ul class="list" id="tactics"></ul></div>
+              <div class="info"><p class="k">Safe Retorts</p><ul class="list" id="retorts"></ul></div>
+              <div class="info"><p class="k">Red Flags</p><p class="v" id="redFlags">-</p></div>
+              <div class="info"><p class="k">Transcript / Notes</p><p class="v" id="transcript">-</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const fileInput = document.getElementById("audioFile");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const recordBtn = document.getElementById("recordBtn");
+    const recDot = document.getElementById("recDot");
+    const statusLog = document.getElementById("statusLog");
+    const fileMeta = document.getElementById("fileMeta");
+    const recordMeta = document.getElementById("recordMeta");
+    const audioPreview = document.getElementById("audioPreview");
+    const modelBadge = document.getElementById("modelBadge");
+    const analysisProgress = document.getElementById("analysisProgress");
+    const analysisProgressBar = document.getElementById("analysisProgressBar");
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedBlob = null;
+    let recordingStream = null;
+    let progressTimer = null;
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const setLog = (msg) => {
+      statusLog.textContent = msg;
+    };
+    const setAnalyzeEnabled = () => {
+      analyzeBtn.disabled = !(fileInput.files[0] || recordedBlob);
+    };
+    const startProgress = () => {
+      let value = 10;
+      analysisProgress.classList.add("show");
+      analysisProgressBar.style.width = `${value}%`;
+      if (progressTimer) clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        value = Math.min(92, value + (value < 60 ? 8 : 3));
+        analysisProgressBar.style.width = `${value}%`;
+      }, 350);
+    };
+    const finishProgress = () => {
+      if (progressTimer) clearInterval(progressTimer);
+      analysisProgressBar.style.width = "100%";
+      setTimeout(() => {
+        analysisProgress.classList.remove("show");
+        analysisProgressBar.style.width = "0%";
+      }, 500);
+    };
+    const playAnalysisLog = async () => {
+      const lines = [
+        "> Uploading audio...",
+        "> Gemini 2.0 Flash analyzing call...",
+        "> Threat detected. Generating report...",
+      ];
+      let out = "";
+      for (const line of lines) {
+        out = out ? `${out}\n${line}` : line;
+        setLog(out);
+        await sleep(850);
+      }
+    };
+    const requestAnalysis = async (audioFile) => {
+      const formData = new FormData();
+      formData.append("audio", audioFile);
+      const res = await fetch("/analyze", {
+        method: "POST",
+        body: formData,
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload.success) {
+        const details = payload.details
+          ? `\nDetails: ${JSON.stringify(payload.details).slice(0, 400)}`
+          : "";
+        throw new Error((payload.error || "Analysis failed") + details);
+      }
+      return payload;
+    };
+    const list = (id, values) => {
+      const ul = document.getElementById(id);
+      ul.innerHTML = "";
+      (Array.isArray(values) ? values : []).forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+      if (!ul.children.length) {
+        const li = document.createElement("li");
+        li.textContent = "No items.";
+        ul.appendChild(li);
+      }
+    };
+    const text = (id, value) => {
+      document.getElementById(id).textContent = value || "-";
+    };
+    const setVerdictTheme = (score, verdict) => {
+      const pill = document.getElementById("verdict");
+      pill.textContent = verdict || "SUSPICIOUS";
+      pill.classList.remove("danger-theme", "warn-theme", "safe-theme");
+      if (score >= 70) {
+        pill.classList.add("danger-theme");
+      } else if (score >= 40) {
+        pill.classList.add("warn-theme");
+      } else {
+        pill.classList.add("safe-theme");
+      }
+      document.getElementById("score").textContent = String(score);
+    };
+    const showPreview = (blob) => {
+      const previewUrl = URL.createObjectURL(blob);
+      audioPreview.src = previewUrl;
+      audioPreview.style.display = "block";
+    };
+
+    fileInput.addEventListener("change", () => {
+      recordedBlob = null;
+      if (fileInput.files[0]) {
+        const f = fileInput.files[0];
+        const mb = (f.size / (1024 * 1024)).toFixed(2);
+        fileMeta.textContent = `Selected: ${f.name} (${mb} MB)`;
+        audioPreview.style.display = "none";
+        setLog("File selected. Click Analyze Threat.");
+      } else {
+        fileMeta.textContent = "No file selected.";
+      }
+      setAnalyzeEnabled();
+    });
+
+    const startRecording = async () => {
+      recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordedChunks = [];
+      let options = { mimeType: "audio/webm" };
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options = {};
+      }
+      mediaRecorder = new MediaRecorder(recordingStream, options);
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) recordedChunks.push(event.data);
+      };
+      mediaRecorder.onstop = () => {
+        recordedBlob = new Blob(recordedChunks, { type: "audio/webm" });
+        showPreview(recordedBlob);
+        if (recordingStream) recordingStream.getTracks().forEach((t) => t.stop());
+        recordingStream = null;
+        recDot.classList.remove("live");
+        recordBtn.textContent = "Start Recording";
+        recordMeta.textContent = "Recording captured";
+        fileInput.value = "";
+        fileMeta.textContent = "Using recorded clip";
+        setAnalyzeEnabled();
+        setLog("Recording ready. Click Analyze Threat.");
+      };
+      mediaRecorder.start();
+      recDot.classList.add("live");
+      recordBtn.textContent = "Stop Recording";
+      recordMeta.textContent = "Recording...";
+      setLog("Recording in progress. Click Stop Recording when done.");
+    };
+
+    recordBtn.addEventListener("click", async () => {
+      try {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          return;
+        }
+        await startRecording();
+      } catch (_error) {
+        recDot.classList.remove("live");
+        recordMeta.textContent = "Recorder error";
+        setLog("Microphone access failed. Allow mic permissions and retry.");
+      }
+    });
+
+    const render = (analysis, _modelName) => {
+      const score = Math.min(100, Math.max(0, Number(analysis.scamScore) || 0));
+      setVerdictTheme(score, analysis.verdict);
+      text("scamType", analysis.scamType);
+      text("callerGoal", analysis.callerGoal);
+      text("summary", analysis.summary);
+      text("legitDiff", analysis.legitDiff);
+      text("redFlags", analysis.redFlags);
+      text("transcript", analysis.transcript);
+      list("tactics", analysis.tactics);
+      list("retorts", analysis.retorts);
+      modelBadge.textContent = "gemini-2.0-flash";
+    };
+
+    analyzeBtn.addEventListener("click", async () => {
+      const selected = fileInput.files[0];
+      const audioFile = selected || (recordedBlob
+        ? new File([recordedBlob], "recording.webm", { type: "audio/webm" })
+        : null);
+      if (!audioFile) {
+        setLog("Pick a file or record first.");
+        return;
+      }
+      analyzeBtn.disabled = true;
+      startProgress();
+      try {
+        const [payload] = await Promise.all([
+          requestAnalysis(audioFile),
+          playAnalysisLog(),
+        ]);
+        render(payload.analysis, payload.model);
+        setLog("> Uploading audio...\n> Gemini 2.0 Flash analyzing call...\n> Threat detected. Generating report...\n> Threat analysis complete.");
+      } catch (error) {
+        setLog(`Error: ${error.message}`);
+      } finally {
+        finishProgress();
+        setAnalyzeEnabled();
+      }
+    });
+  </script>
+</body>
+</html>
